@@ -1816,6 +1816,7 @@
         if (Player.target !== null && k !== 37 && k !== 39 && k !== 13 && k !== 417 && k !== 412) Player.commitSeek();
         Player.showUI();
         if (k === 415) { if (video.paused) Player.toggle(); return true; }
+        if (k === 10252) { Player.toggle(); return true; }   // Samsung: одна кнопка «Пуск/пауза»
         if (k === 19) { if (!video.paused) Player.toggle(); return true; }
         if (k === 413) { closeLayer(); return true; }
         if (k === 417) { Player.seekBy(60); return true; }
@@ -1913,21 +1914,32 @@
         if (layers.length > 1) { closeLayer(); return; }
         if (Focus.cur && $('topbar').contains(Focus.cur)) {
             // «Назад» на верхній панелі закриває застосунок (лише на телевізорі, не в браузері на ПК).
-            if (location.protocol === 'file:') window.close();
+            if (window.tizen) { try { tizen.application.getCurrentApplication().exit(); } catch (e) {} }
+            else if (location.protocol === 'file:') window.close();
             return;
         }
         Focus.set(activeMenuItem());
     }
 
+    // Коди кнопок пульта: «Назад» — 461 на LG, 10009 на Samsung; Esc і Backspace — на ПК.
+    // На Samsung «Готово» й «Скасувати» екранної клавіатури — 65376 і 65385.
+    var BACK = { 461: 1, 10009: 1, 27: 1, 8: 1 };
+    // Samsung надсилає медіакнопки сторінці лише після реєстрації.
+    if (window.tizen && tizen.tvinputdevice) {
+        ['MediaPlay', 'MediaPause', 'MediaPlayPause', 'MediaStop', 'MediaFastForward', 'MediaRewind'].forEach(function (n) {
+            try { tizen.tvinputdevice.registerKey(n); } catch (e) {}
+        });
+    }
+
     document.addEventListener('keydown', function (ev) {
         var k = ev.keyCode, ae = document.activeElement;
         if (ae && ae.tagName === 'INPUT') {
-            if (k === 13) { ev.preventDefault(); ae.blur(); if (ae.onSubmit) ae.onSubmit(); }
+            if (k === 13 || k === 65376) { ev.preventDefault(); ae.blur(); if (ae.onSubmit) ae.onSubmit(); }
             else if (k === 38 || k === 40) { ev.preventDefault(); ae.blur(); Focus.move(k === 38 ? 'up' : 'down'); }
-            else if (k === 461 || k === 27) { ev.preventDefault(); ae.blur(); }
+            else if (k === 461 || k === 10009 || k === 27 || k === 65385) { ev.preventDefault(); ae.blur(); }
             return;
         }
-        if (Player.active && top().el === $('player') && k !== 461 && k !== 27 && k !== 8 && Player.key(k)) {
+        if (Player.active && top().el === $('player') && !BACK[k] && Player.key(k)) {
             ev.preventDefault();
             return;
         }
@@ -1937,7 +1949,7 @@
             case 39: Focus.move('right'); break;
             case 40: Focus.move('down'); break;
             case 13: activate(Focus.cur); break;
-            case 461: case 27: case 8: back(); break;
+            case 461: case 10009: case 27: case 8: back(); break;
             default: return;
         }
         ev.preventDefault();

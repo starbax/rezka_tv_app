@@ -51,9 +51,15 @@ class H(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type', ctype)
         self.send_header('Cache-Control', 'no-store')
+        # CORS — щоб ним можна було замінити сервіс Samsung (сторінка звертається до 127.0.0.1 з іншого джерела).
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
+    def do_OPTIONS(self):
+        self._send(204, 'text/plain', b'')
 
     def do_POST(self):
         if urlsplit(self.path).path != '/svc/request':

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Маніфест для Samsung (Tizen). tools/build_wgt.py кладе його в корінь .wgt разом з app/ і сервісом. -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://github.com/starbax/rezka_tv_app" version="1.0.0" viewmodes="maximized">
+    <tizen:application id="RezkaTVapp.RezkaTV" package="RezkaTVapp" required_version="3.0"/>
+    <!-- Фоновий сервіс на Node.js: робить запити до сайту замість сторінки (див. service/tizen.js). -->
+    <tizen:service id="RezkaTVapp.RezkaService" auto-restart="true" on-boot="false">
+        <tizen:content src="service/tizen.js"/>
+        <tizen:name>RezkaService</tizen:name>
+        <tizen:description>HTTP helper for Rezka TV</tizen:description>
+    </tizen:service>
+    <content src="index.html"/>
+    <name>Rezka TV</name>
+    <icon src="largeIcon.png"/>
+    <access origin="*" subdomains="true"/>
+    <tizen:allow-navigation href="*"/>
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <feature name="http://tizen.org/feature/web.service"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable"
+                   encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

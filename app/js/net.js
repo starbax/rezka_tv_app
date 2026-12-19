@@ -1,7 +1,8 @@
 /*
  * Сховище налаштувань і мережевий шар.
- * На телевізорі запити йдуть через фоновий сервіс застосунку (luna-шина),
- * на ПК під час розробки — через dev-server.ps1 (той самий JSON-контракт).
+ * На телевізорі запити йдуть через фоновий сервіс застосунку: на LG — luna-шиною,
+ * на Samsung — HTTP-запитом до сервісу на 127.0.0.1. На ПК під час розробки —
+ * через tools/dev_server.py або dev-server.ps1. Скрізь той самий JSON-контракт.
  * Весь код на ES5: старі webOS мають дуже старий Chromium.
  */
 var Store = {
@@ -19,8 +20,10 @@ var Store = {
 var Net = (function () {
     var SERVICE = 'luna://com.homebrew.rezkatv.service/request';
     // Чесно представляємось окремим застосунком, а не браузером.
-    var UA = 'RezkaTV/1.0 (webOS app)';
-    var isDev = /^https?:$/.test(location.protocol);
+    var UA = 'RezkaTV/1.0 (TV app)';
+    var isTizen = !!window.tizen;
+    var isDev = !isTizen && /^https?:$/.test(location.protocol);
+    var TIZEN_SERVICE = 'http://127.0.0.1:8742/svc/request';
     var pending = [];
     var AUTH = 'AUTH_REQUIRED'; // значення помилки «сайт вимагає входу»
 
@@ -59,6 +62,38 @@ var Net = (function () {
             cb(null, res);
         };
         x.onerror = x.ontimeout = function () { cb('Немає зв’язку з dev-сервером'); };
+        x.send(JSON.stringify(params));
+    }
+
+    // Samsung: сервіс із того самого пакета запускаємо на старті й щоразу, коли він не відповідає.
+    function startTizenService() {
+        try {
+            var pkg = tizen.application.getCurrentApplication().appInfo.packageId;
+            tizen.application.launchAppControl(
+                new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/service'),
+                pkg + '.RezkaService', function () {}, function () {});
+        } catch (e) {}
+    }
+    if (isTizen) startTizenService();
+
+    function viaTizen(params, cb, tries) {
+        var x = new XMLHttpRequest();
+        tries = tries || 0;
+        x.open('POST', TIZEN_SERVICE, true);
+        x.setRequestHeader('Content-Type', 'text/plain');
+        x.timeout = 30000;
+        x.onload = function () {
+            var res;
+            try { res = JSON.parse(x.responseText); } catch (e) { return cb('Некоректна відповідь сервісу'); }
+            cb(null, res);
+        };
+        // Сервіс ще стартує (перший запуск після ввімкнення ТВ) — пробуємо ще кілька разів.
+        x.onerror = function () {
+            if (tries >= 10) return cb('Сервіс не відповідає');
+            if (tries === 0 || tries === 5) startTizenService();
+            setTimeout(function () { viaTizen(params, cb, tries + 1); }, 600);
+        };
+        x.ontimeout = function () { cb('Сервіс не відповідає'); };
         x.send(JSON.stringify(params));
     }
 
@@ -108,7 +143,7 @@ var Net = (function () {
             headers['X-Requested-With'] = 'XMLHttpRequest';
         }
         var params = { url: url, method: method, headers: headers, body: body };
-        (isDev ? viaDevServer : viaService)(params, function (err, res) {
+        (isTizen ? viaTizen : isDev ? viaDevServer : viaService)(params, function (err, res) {
             if (err) return cb(err);
             if (!res || res.returnValue === false) {
                 var et = (res && res.errorText) || 'невідома';
