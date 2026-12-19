@@ -9,10 +9,14 @@ tools/tv.local
 .DS_Store
 __pycache__/
 *.pyc
-android/.gradle/
-android/build/
-android/app/build/
-android/local.properties
-*.apk
-*.jks
-*.keystore
+
+# Збирання для iOS
+ios/build/
+ios/Local.xcconfig
+*.ipa
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Залишки збирання з гілки android_tv
+android/

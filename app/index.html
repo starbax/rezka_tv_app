@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Rezka TV</title>
 <!-- Шрифт Inter вантажиться у фоні: без мережі застосунок стартує зі шрифтом телевізора. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
@@ -26,6 +26,7 @@
 <div id="detail" class="layer hidden">
     <div id="d-bd" class="bd"><canvas class="bd-img" width="64" height="40"></canvas><canvas class="bd-img" width="64" height="40"></canvas><div class="bd-scrim"></div><div class="bd-fade"></div></div>
     <div id="detail-body" class="scroll"></div>
+    <div id="d-back" class="back-btn"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20"/></svg></div>
 </div>
 
 <div id="player" class="layer hidden">
@@ -35,6 +36,7 @@
     <div id="p-msg" class="hidden"></div>
     <div id="p-ui">
         <div id="p-top">
+            <div id="p-back" class="back-btn"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20"/></svg></div>
             <div id="p-title"></div>
             <div id="p-sub"></div>
         </div>

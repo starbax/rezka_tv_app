@@ -1,0 +1,7 @@
+// Підпис застосунку. Свою команду (Personal Team з безкоштовного Apple ID) і,
+// за потреби, інший ідентифікатор пропишіть у ios/Local.xcconfig — він не потрапляє в git:
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   REZKA_BUNDLE_ID = com.yourname.rezkatv
+// Те саме можна вибрати в Xcode: Signing & Capabilities → Team.
+REZKA_BUNDLE_ID = com.homebrew.rezkatv
+#include? "Local.xcconfig"
