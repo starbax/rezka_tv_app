@@ -2,6 +2,11 @@
 (function () {
     'use strict';
 
+    // Сенсорний пристрій (планшет або телефон на Android): полиці гортаються пальцем.
+    if (window.RezkaAndroid && window.RezkaAndroid.isTouch && window.RezkaAndroid.isTouch()) {
+        document.documentElement.className += ' touch';
+    }
+
     function $(id) { return document.getElementById(id); }
     function el(tag, cls, text) {
         var e = document.createElement(tag);
@@ -1084,6 +1089,10 @@
         s.box.appendChild(el('h2', '', title));
         row.appendChild(end);
         s.box.appendChild(row);
+        // Полицю догортали пальцем майже до кінця — догружаємо, як і при русі фокуса.
+        row.addEventListener('scroll', function () {
+            if (row.scrollLeft + row.clientWidth * 2 > row.scrollWidth) s.load();
+        });
         function onFocus(c) {
             var idx = Array.prototype.indexOf.call(row.children, c);
             if (idx >= row.children.length - 8) s.load();
@@ -1859,6 +1868,9 @@
     });
     $('p-bar').addEventListener('mouseleave', function () { if (Player.target === null) Preview.hide(); });
     // Клік будь-де по кадру — пауза або продовження. Кнопки й смуга прогресу мають власні дії.
+    // На сенсорному екрані перший дотик лише показує сховану панель, як у звичних плеєрах.
+    var uiOffAtTouch = false;
+    $('player').addEventListener('touchstart', function () { uiOffAtTouch = ui.classList.contains('off'); }, true);
     $('player').addEventListener('click', function (ev) {
         var n = ev.target;
         if (!Player.active) return;
@@ -1866,6 +1878,7 @@
             if (n.classList && n.classList.contains('focusable')) return;
             n = n.parentNode;
         }
+        if (uiOffAtTouch) { uiOffAtTouch = false; Player.showUI(); return; }
         Player.toggle();
     });
     $('player').addEventListener('mousemove', function () { if (Player.active) Player.showUI(); });

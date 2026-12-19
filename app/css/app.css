@@ -126,6 +126,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; colo
 /* Окремий шар: інакше анімація збільшення картки перемальовує весь ряд (на ТВ ~35 кадрів/с замість ~55). */
 .row-h { white-space: nowrap; overflow: hidden; margin: 0 -4.8rem; padding: 1.3rem 4.8rem 1rem; will-change: transform; }
 .row-h > * { white-space: normal; }
+/* Сенсорний екран: полиці гортаються пальцем, смуга прокрутки схована. */
+.touch .row-h { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.touch .row-h::-webkit-scrollbar { display: none; }
 .row-end { display: inline-block; width: 3.6rem; height: 1px; }
 .shelf .card { width: 9.8rem; margin: 0 1.2rem 0 0; }
 .shelf .card .poster { height: 14.7rem; }

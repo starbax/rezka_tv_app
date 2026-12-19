@@ -2,6 +2,9 @@ package com.homebrew.rezkatv;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.UiModeManager;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
 import android.os.Build;
@@ -66,8 +69,9 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "RezkaAndroid");
         setContentView(web);
         hideSystemUi();
-        if (state != null) web.restoreState(state);
-        else web.loadUrl("file:///android_asset/index.html");
+        // Стан застосунку (вхід, історія, дзеркало) лежить у localStorage, тож сторінку
+        // завжди відкриваємо заново: відновлений WebView після перестворення вікна буває порожнім.
+        web.loadUrl("file:///android_asset/index.html");
     }
 
     private void hideSystemUi() {
@@ -80,12 +84,6 @@ public class MainActivity extends Activity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) hideSystemUi();
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        web.saveState(out);
     }
 
     @Override
@@ -175,5 +173,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int sdk() { return Build.VERSION.SDK_INT; }
+
+        /** Планшет або телефон із сенсорним екраном (не телевізор). */
+        @JavascriptInterface
+        public boolean isTouch() {
+            UiModeManager ui = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+            boolean tv = ui != null && ui.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
+            return !tv && getPackageManager().hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN);
+        }
     }
 }

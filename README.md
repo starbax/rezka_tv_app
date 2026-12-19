@@ -2,7 +2,7 @@
 
 Неофіційний клієнт сайту HDrezka для **Android TV** і **Google TV**: приставки (Chromecast with Google TV,
 Xiaomi Mi Box, NVIDIA Shield) і телевізори Sony, TCL, Philips, Hisense тощо.
-Інтерфейс у стилі Apple TV, керування пультом.
+Інтерфейс у стилі Apple TV, керування пультом. Працює й на Android-планшетах: там керування дотиком.
 
 ![Головна](docs/screenshots/home.jpg)
 
@@ -27,10 +27,11 @@ Xiaomi Mi Box, NVIDIA Shield) і телевізори Sony, TCL, Philips, Hisens
 
 ## Встановлення
 
-Потрібен пристрій з Android TV або Google TV на Android 5.0 або новішому.
+Потрібен пристрій з Android TV або Google TV на Android 5.0 або новішому, або планшет на Android 5.0+.
+На планшеті просто відкрийте завантажений `.apk` і дозвольте встановлення з цього джерела.
 
-Файл: [**RezkaTV-android.apk**](https://github.com/starbax/rezka_tv_app/releases/download/android-v1.0.0/RezkaTV-android.apk)
-з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/android-v1.0.0).
+Файл: [**RezkaTV-android.apk**](https://github.com/starbax/rezka_tv_app/releases/download/android-v1.1.0/RezkaTV-android.apk)
+з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/android-v1.1.0).
 
 ### Через застосунок Downloader (без комп'ютера)
 
@@ -62,6 +63,13 @@ adb install RezkaTV-android.apk
   ↓ відкриває кнопки (серії, озвучка, якість), «Назад» виходить і зберігає позицію.
 - Медіакнопки пульта (пуск/пауза, перемотка) теж працюють.
 - Під час перегляду екран не гасне.
+
+На планшеті:
+
+- Тап відкриває фільм або кнопку. Полиці на головній гортаються пальцем убік, сторінки — вгору-вниз.
+- У плеєрі перший тап показує панель, наступний ставить на паузу. Тап по смузі перемотує в це місце.
+- Системний жест «Назад» працює так само, як кнопка «Назад» на пульті.
+- Застосунок відкривається лише в горизонтальній орієнтації.
 
 ## Як це влаштовано
 
