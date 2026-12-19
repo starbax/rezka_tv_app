@@ -1,6 +1,14 @@
-# Rezka TV
+# Rezka TV для LG
 
 Неофіційний клієнт сайту HDrezka для телевізорів LG на webOS. Інтерфейс у стилі Apple TV, керування пультом.
+
+![Головна](docs/screenshots/home.jpg)
+
+| Каталог | Сторінка серіалу | Пошук |
+|---|---|---|
+| ![Каталог фільмів](docs/screenshots/catalog.jpg) | ![Сторінка серіалу](docs/screenshots/title.jpg) | ![Пошук](docs/screenshots/search.jpg) |
+
+Версія для Samsung (Tizen) — у гілці [`samsung_tv`](https://github.com/starbax/rezka_tv_app/tree/samsung_tv).
 
 > Застосунок не містить і не розповсюджує відео. Він лише показує сторінки сайту в зручному для телевізора вигляді.
 > Проєкт не пов'язаний з власниками сайту. Користуйтеся ним відповідно до законів своєї країни.
@@ -46,7 +54,22 @@ CSS grid і `gap` у flex.
 Сеанс розробника діє обмежений час. Подовжуйте його кнопкою **Extend** у Developer Mode,
 інакше встановлені застосунки зникнуть.
 
-## Встановлення з Mac або Linux
+## Встановлення через webOS Dev Manager
+
+Найпростіший спосіб, без командного рядка. Комп'ютер і телевізор мають бути в одній мережі.
+
+1. Підготуйте телевізор, як описано вище: Developer Mode і Key Server увімкнені.
+2. Завантажте [**RezkaTV-lg.ipk**](https://github.com/starbax/rezka_tv_app/releases/download/lg-v1.0.0/RezkaTV-lg.ipk)
+   з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/lg-v1.0.0).
+3. Встановіть [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop/releases). Є версії для Windows, macOS і Linux.
+4. Запустіть його й додайте телевізор: вкажіть IP і Passphrase з екрана Developer Mode.
+   Ключ доступу Dev Manager забере з телевізора сам через Key Server.
+5. Відкрийте розділ застосунків, натисніть встановлення з файлу й виберіть `RezkaTV-lg.ipk`.
+6. **Rezka TV** з'явиться в списку застосунків телевізора.
+
+Щоб оновити застосунок, встановіть `.ipk` з нового релізу так само.
+
+## Встановлення з Mac або Linux (скриптом)
 
 ```sh
 cp tools/tv.local.example tools/tv.local       # і вкажіть у ньому IP телевізора
@@ -57,7 +80,7 @@ tools/tv.sh install                            # зібрати, встанов�
 
 Інші команди: `tools/tv.sh build` (лише зібрати `.ipk` у `dist/`), `tools/tv.sh launch`.
 
-## Встановлення з Windows
+## Встановлення з Windows (скриптом)
 
 Потрібні [Node.js](https://nodejs.org/) і `npm install -g @webos-tools/cli`. Далі:
 
