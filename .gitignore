@@ -9,3 +9,10 @@ tools/tv.local
 .DS_Store
 __pycache__/
 *.pyc
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.jks
+*.keystore

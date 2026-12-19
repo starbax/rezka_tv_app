@@ -1,7 +1,8 @@
 /*
  * Сховище налаштувань і мережевий шар.
- * На телевізорі запити йдуть через фоновий сервіс застосунку (luna-шина),
- * на ПК під час розробки — через dev-server.ps1 (той самий JSON-контракт).
+ * На телевізорі LG запити йдуть через фоновий сервіс застосунку (luna-шина),
+ * на Android — через міст RezkaAndroid (android/.../Http.java),
+ * на ПК під час розробки — через tools/dev_server.py. Скрізь той самий JSON-контракт.
  * Весь код на ES5: старі webOS мають дуже старий Chromium.
  */
 var Store = {
@@ -19,8 +20,9 @@ var Store = {
 var Net = (function () {
     var SERVICE = 'luna://com.homebrew.rezkatv.service/request';
     // Чесно представляємось окремим застосунком, а не браузером.
-    var UA = 'RezkaTV/1.0 (webOS app)';
-    var isDev = /^https?:$/.test(location.protocol);
+    var UA = 'RezkaTV/1.0 (TV app)';
+    var isAndroid = !!window.RezkaAndroid;
+    var isDev = !isAndroid && /^https?:$/.test(location.protocol);
     var pending = [];
     var AUTH = 'AUTH_REQUIRED'; // значення помилки «сайт вимагає входу»
 
@@ -60,6 +62,25 @@ var Net = (function () {
         };
         x.onerror = x.ontimeout = function () { cb('Немає зв’язку з dev-сервером'); };
         x.send(JSON.stringify(params));
+    }
+
+    // Android: запит робить Java-код оболонки, відповідь приходить у window.__rzAndroidCb.
+    var androidCbs = {}, androidSeq = 0;
+    window.__rzAndroidCb = function (id, res) {
+        var cb = androidCbs[id];
+        if (!cb) return;
+        delete androidCbs[id];
+        cb(null, res);
+    };
+    function viaAndroid(params, cb) {
+        var id = 'r' + (++androidSeq);
+        var timer = setTimeout(function () {
+            if (!androidCbs[id]) return;
+            delete androidCbs[id];
+            cb('Сервіс не відповідає');
+        }, 35000);
+        androidCbs[id] = function (err, res) { clearTimeout(timer); cb(err, res); };
+        window.RezkaAndroid.request(id, JSON.stringify(params));
     }
 
     function viaService(params, cb) {
@@ -108,7 +129,7 @@ var Net = (function () {
             headers['X-Requested-With'] = 'XMLHttpRequest';
         }
         var params = { url: url, method: method, headers: headers, body: body };
-        (isDev ? viaDevServer : viaService)(params, function (err, res) {
+        (isAndroid ? viaAndroid : isDev ? viaDevServer : viaService)(params, function (err, res) {
             if (err) return cb(err);
             if (!res || res.returnValue === false) {
                 var et = (res && res.errorText) || 'невідома';

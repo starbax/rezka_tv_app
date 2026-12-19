@@ -1816,6 +1816,7 @@
         if (Player.target !== null && k !== 37 && k !== 39 && k !== 13 && k !== 417 && k !== 412) Player.commitSeek();
         Player.showUI();
         if (k === 415) { if (video.paused) Player.toggle(); return true; }
+        if (k === 10252) { Player.toggle(); return true; }   // одна кнопка «Пуск/пауза» (Android)
         if (k === 19) { if (!video.paused) Player.toggle(); return true; }
         if (k === 413) { closeLayer(); return true; }
         if (k === 417) { Player.seekBy(60); return true; }
@@ -1913,7 +1914,8 @@
         if (layers.length > 1) { closeLayer(); return; }
         if (Focus.cur && $('topbar').contains(Focus.cur)) {
             // «Назад» на верхній панелі закриває застосунок (лише на телевізорі, не в браузері на ПК).
-            if (location.protocol === 'file:') window.close();
+            if (window.RezkaAndroid) window.RezkaAndroid.exit();
+            else if (location.protocol === 'file:') window.close();
             return;
         }
         Focus.set(activeMenuItem());
