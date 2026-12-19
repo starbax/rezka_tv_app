@@ -1,0 +1,11 @@
+# SSH до телевізора в режимі розробника. Адресу (HostName) tv.sh підставляє з tools/tv.local.
+Host tv
+  Port 9922
+  User prisoner
+  ConnectTimeout 10
+  BatchMode yes
+  HostKeyAlgorithms +ssh-rsa
+  PubkeyAcceptedAlgorithms +ssh-rsa
+  LogLevel ERROR
+  IdentityFile ~/.ssh/tv_webos
+  UserKnownHostsFile ~/.ssh/known_hosts

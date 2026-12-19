@@ -1,0 +1,10 @@
+{
+  "id": "com.homebrew.rezkatv.service",
+  "description": "HTTP helper service for Rezka TV",
+  "services": [
+    {
+      "name": "com.homebrew.rezkatv.service",
+      "description": "HTTP helper service for Rezka TV"
+    }
+  ]
+}

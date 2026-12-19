@@ -1,0 +1,3 @@
+# Скопіюйте у tools/tv.local і вкажіть IP телевізора (показано в застосунку Developer Mode).
+# tools/tv.local у git не потрапляє.
+TV_IP=192.168.0.100

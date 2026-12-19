@@ -1,0 +1,14 @@
+{
+  "id": "com.homebrew.rezkatv",
+  "version": "1.0.0",
+  "vendor": "Homebrew",
+  "type": "web",
+  "main": "index.html",
+  "title": "Rezka TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#000000",
+  "iconColor": "#10151c",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

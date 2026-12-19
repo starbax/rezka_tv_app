@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rezka TV</title>
+<!-- Шрифт Inter вантажиться у фоні: без мережі застосунок стартує зі шрифтом телевізора. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="main" class="layer m-home">
+    <div id="bd" class="bd"><canvas class="bd-img" width="64" height="40"></canvas><canvas class="bd-img" width="64" height="40"></canvas><div class="bd-scrim"></div><div class="bd-fade"></div></div>
+    <div id="topbar" class="grp">
+        <div id="logo">REZKA</div>
+        <div id="menu"></div>
+        <div id="topright"></div>
+    </div>
+    <div id="scroller" class="scroll">
+        <div id="head"></div>
+        <div id="grid"></div>
+        <div id="status"></div>
+    </div>
+</div>
+
+<div id="detail" class="layer hidden">
+    <div id="d-bd" class="bd"><canvas class="bd-img" width="64" height="40"></canvas><canvas class="bd-img" width="64" height="40"></canvas><div class="bd-scrim"></div><div class="bd-fade"></div></div>
+    <div id="detail-body" class="scroll"></div>
+</div>
+
+<div id="player" class="layer hidden">
+    <video id="video"></video>
+    <div id="p-center" class="hidden"></div>
+    <div id="p-spinner" class="hidden"><div class="spin"></div></div>
+    <div id="p-msg" class="hidden"></div>
+    <div id="p-ui">
+        <div id="p-top">
+            <div id="p-title"></div>
+            <div id="p-sub"></div>
+        </div>
+        <div id="p-bottom">
+            <div id="p-bar" class="focusable">
+                <div id="p-span" class="hidden"></div>
+                <div id="p-fill"></div>
+                <div id="p-knob"></div>
+                <div id="p-target" class="hidden"></div>
+                <div id="p-preview" class="hidden">
+                    <div id="p-thumb"></div>
+                    <div id="p-ptime"><span id="p-pt"></span><span id="p-pdelta"></span></div>
+                </div>
+            </div>
+            <div id="p-times"><span id="p-cur">0:00</span><span id="p-hint"></span><span id="p-dur">0:00</span></div>
+            <div id="p-ctrls">
+                <div>
+                    <div id="p-prev" class="rbtn focusable" title="Попередня серія"></div>
+                    <div id="p-play" class="rbtn focusable" title="Пауза"></div>
+                    <div id="p-next" class="rbtn focusable" title="Наступна серія"></div>
+                </div>
+                <div>
+                    <div id="p-eps" class="btn focusable">Серії</div>
+                    <div id="p-tr" class="btn focusable">Озвучка</div>
+                    <div id="p-quality" class="btn focusable">Якість</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="layer hidden">
+    <div id="modal-box">
+        <div id="modal-title"></div>
+        <div id="modal-sub"></div>
+        <div id="modal-list" class="scroll"></div>
+    </div>
+</div>
+
+<div id="dialog" class="layer hidden">
+    <div id="dialog-box"></div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="js/net.js"></script>
+<script src="js/rezka.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
