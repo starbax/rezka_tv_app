@@ -2,10 +2,12 @@
 (function () {
     'use strict';
 
-    // Сенсорний пристрій (планшет або телефон на Android): полиці гортаються пальцем.
-    if (window.RezkaAndroid && window.RezkaAndroid.isTouch && window.RezkaAndroid.isTouch()) {
-        document.documentElement.className += ' touch';
-    }
+    // Сенсорний пристрій (планшет): полиці гортаються пальцем, є кнопки «Назад».
+    var NATIVE = window.RezkaIOS || window.RezkaAndroid || null;
+    // На дотик браузер ще й імітує рух миші. Реакції на нього тут вимкнені: Safari скасовує клік,
+    // якщо у відповідь на такий «рух» на сторінці щось з'явилось (прев'ю кадру, панель плеєра).
+    var TOUCH = !!(NATIVE && NATIVE.isTouch && NATIVE.isTouch());
+    if (TOUCH) document.documentElement.className += ' touch';
 
     function $(id) { return document.getElementById(id); }
     function el(tag, cls, text) {
@@ -266,6 +268,7 @@
     // не повинен перехоплювати фокус, коли під ним з'являється новий екран.
     var mouseX = -1, mouseY = -1;
     document.addEventListener('mousemove', function (ev) {
+        if (TOUCH) return;
         if (ev.clientX === mouseX && ev.clientY === mouseY) return;
         mouseX = ev.clientX;
         mouseY = ev.clientY;
@@ -1864,7 +1867,7 @@
     });
     // Вказівник Magic Remote над смугою — прев'ю моменту під ним.
     $('p-bar').addEventListener('mousemove', function (ev) {
-        if (Player.active && Player.target === null && video.duration) Preview.show(barTime(ev), false);
+        if (!TOUCH && Player.active && Player.target === null && video.duration) Preview.show(barTime(ev), false);
     });
     $('p-bar').addEventListener('mouseleave', function () { if (Player.target === null) Preview.hide(); });
     // Клік будь-де по кадру — пауза або продовження. Кнопки й смуга прогресу мають власні дії.
@@ -1881,7 +1884,7 @@
         if (uiOffAtTouch) { uiOffAtTouch = false; Player.showUI(); return; }
         Player.toggle();
     });
-    $('player').addEventListener('mousemove', function () { if (Player.active) Player.showUI(); });
+    $('player').addEventListener('mousemove', function () { if (Player.active && !TOUCH) Player.showUI(); });
 
     video.addEventListener('loadedmetadata', function () {
         if (Player.pendingSeek > 5 && Player.pendingSeek < video.duration - 20) video.currentTime = Player.pendingSeek;
@@ -1927,7 +1930,7 @@
         if (layers.length > 1) { closeLayer(); return; }
         if (Focus.cur && $('topbar').contains(Focus.cur)) {
             // «Назад» на верхній панелі закриває застосунок (лише на телевізорі, не в браузері на ПК).
-            if (window.RezkaAndroid) window.RezkaAndroid.exit();
+            if (NATIVE) NATIVE.exit();
             else if (location.protocol === 'file:') window.close();
             return;
         }
@@ -1956,6 +1959,14 @@
             default: return;
         }
         ev.preventDefault();
+    });
+
+    // Сенсорний екран: кнопки «Назад», а списки й діалоги закриваються дотиком поза вікном.
+    function touchBack(ev) { ev.stopPropagation(); back(); }
+    $('d-back').addEventListener('click', touchBack);
+    $('p-back').addEventListener('click', touchBack);
+    ['modal', 'dialog'].forEach(function (id) {
+        $(id).addEventListener('click', function (ev) { if (TOUCH && ev.target === $(id)) touchBack(ev); });
     });
 
     /* ================= старт ================= */

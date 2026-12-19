@@ -1,7 +1,7 @@
 /*
  * Сховище налаштувань і мережевий шар.
  * На телевізорі LG запити йдуть через фоновий сервіс застосунку (luna-шина),
- * на Android — через міст RezkaAndroid (android/.../Http.java),
+ * на Android і iPad — через міст оболонки (RezkaAndroid / RezkaIOS),
  * на ПК під час розробки — через tools/dev_server.py. Скрізь той самий JSON-контракт.
  * Весь код на ES5: старі webOS мають дуже старий Chromium.
  */
@@ -21,8 +21,8 @@ var Net = (function () {
     var SERVICE = 'luna://com.homebrew.rezkatv.service/request';
     // Чесно представляємось окремим застосунком, а не браузером.
     var UA = 'RezkaTV/1.0 (TV app)';
-    var isAndroid = !!window.RezkaAndroid;
-    var isDev = !isAndroid && /^https?:$/.test(location.protocol);
+    var native = window.RezkaIOS || window.RezkaAndroid || null;
+    var isDev = !native && /^https?:$/.test(location.protocol);
     var pending = [];
     var AUTH = 'AUTH_REQUIRED'; // значення помилки «сайт вимагає входу»
 
@@ -64,23 +64,23 @@ var Net = (function () {
         x.send(JSON.stringify(params));
     }
 
-    // Android: запит робить Java-код оболонки, відповідь приходить у window.__rzAndroidCb.
-    var androidCbs = {}, androidSeq = 0;
-    window.__rzAndroidCb = function (id, res) {
-        var cb = androidCbs[id];
+    // Android / iPad: запит робить нативний код оболонки, відповідь приходить у window.__rzNativeCb.
+    var nativeCbs = {}, nativeSeq = 0;
+    window.__rzNativeCb = window.__rzAndroidCb = function (id, res) {
+        var cb = nativeCbs[id];
         if (!cb) return;
-        delete androidCbs[id];
+        delete nativeCbs[id];
         cb(null, res);
     };
-    function viaAndroid(params, cb) {
-        var id = 'r' + (++androidSeq);
+    function viaNative(params, cb) {
+        var id = 'r' + (++nativeSeq);
         var timer = setTimeout(function () {
-            if (!androidCbs[id]) return;
-            delete androidCbs[id];
+            if (!nativeCbs[id]) return;
+            delete nativeCbs[id];
             cb('Сервіс не відповідає');
         }, 35000);
-        androidCbs[id] = function (err, res) { clearTimeout(timer); cb(err, res); };
-        window.RezkaAndroid.request(id, JSON.stringify(params));
+        nativeCbs[id] = function (err, res) { clearTimeout(timer); cb(err, res); };
+        native.request(id, JSON.stringify(params));
     }
 
     function viaService(params, cb) {
@@ -129,7 +129,7 @@ var Net = (function () {
             headers['X-Requested-With'] = 'XMLHttpRequest';
         }
         var params = { url: url, method: method, headers: headers, body: body };
-        (isAndroid ? viaAndroid : isDev ? viaDevServer : viaService)(params, function (err, res) {
+        (native ? viaNative : isDev ? viaDevServer : viaService)(params, function (err, res) {
             if (err) return cb(err);
             if (!res || res.returnValue === false) {
                 var et = (res && res.errorText) || 'невідома';
