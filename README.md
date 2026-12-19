@@ -8,7 +8,11 @@
 |---|---|---|
 | ![Каталог фільмів](docs/screenshots/catalog.jpg) | ![Сторінка серіалу](docs/screenshots/title.jpg) | ![Пошук](docs/screenshots/search.jpg) |
 
-Версія для Samsung (Tizen) — у гілці [`samsung_tv`](https://github.com/starbax/rezka_tv_app/tree/samsung_tv).
+Інші версії, кожна у своїй гілці з інструкцією встановлення:
+
+- Samsung (Tizen) — гілка [`samsung_tv`](https://github.com/starbax/rezka_tv_app/tree/samsung_tv).
+- Android TV, Google TV і Android-планшети — гілка [`android`](https://github.com/starbax/rezka_tv_app/tree/android).
+- iPad — гілка [`ios`](https://github.com/starbax/rezka_tv_app/tree/ios).
 
 > Застосунок не містить і не розповсюджує відео. Він лише показує сторінки сайту в зручному для телевізора вигляді.
 > Проєкт не пов'язаний з власниками сайту. Користуйтеся ним відповідно до законів своєї країни.
