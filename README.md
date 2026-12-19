@@ -1,6 +1,6 @@
-# Rezka TV
+# Rezka TV для Samsung
 
-Неофіційний клієнт сайту HDrezka для телевізорів **Samsung** (Tizen) і **LG** (webOS).
+Неофіційний клієнт сайту HDrezka для телевізорів **Samsung Smart TV** (Tizen).
 Інтерфейс у стилі Apple TV, керування пультом.
 
 > Застосунок не містить і не розповсюджує відео. Він лише показує сторінки сайту в зручному для телевізора вигляді.
@@ -18,7 +18,7 @@
 - Вхід в акаунт: після нього стають доступні преміум-озвучки й висока якість.
 - Зміна дзеркала сайту без втрати входу. Запити йдуть через DNS-over-HTTPS, тож DNS-блокування провайдера не заважає.
 
-## Встановлення на Samsung через Apps2Samsung
+## Встановлення через Apps2Samsung
 
 Потрібен телевізор Samsung на Tizen 3.0 або новішому, тобто 2017 року й новіший.
 Комп'ютер і телевізор мають бути в одній мережі.
@@ -38,7 +38,8 @@
 
 ### 3. Завантажте застосунок
 
-[**RezkaTV-samsung.wgt**](https://github.com/starbax/rezka_tv_app/raw/samsung_tv/download/RezkaTV-samsung.wgt)
+Файл **`RezkaTV-samsung.wgt`** лежить в [останньому релізі](https://github.com/starbax/rezka_tv_app/releases/latest):
+[завантажити напряму](https://github.com/starbax/rezka_tv_app/releases/latest/download/RezkaTV-samsung.wgt).
 
 ### 4. Встановіть
 
@@ -51,40 +52,14 @@
    У цьому обліковому записі має бути вказана пошта.
 5. **Rezka TV** з'явиться в списку застосунків телевізора.
 
-Щоб оновити застосунок, завантажте новий `.wgt` і встановіть його так само.
+Щоб оновити застосунок, завантажте `.wgt` з нового релізу й встановіть його так само.
 
-## Встановлення на LG (webOS)
+## Керування
 
-### Підготовка телевізора
-
-1. Встановіть з LG Content Store застосунок **Developer Mode**.
-2. Увійдіть у нього обліковим записом розробника LG. Реєстрація безкоштовна на webostv.developer.lge.com.
-3. Увімкніть **Dev Mode Status** і **Key Server**. Телевізор перезавантажиться.
-4. Запам'ятайте IP і Passphrase з екрана Developer Mode.
-
-Сеанс розробника діє обмежений час. Подовжуйте його кнопкою **Extend** у Developer Mode,
-інакше встановлені застосунки зникнуть.
-
-### З Mac або Linux
-
-```sh
-cp tools/tv.local.example tools/tv.local       # і вкажіть у ньому IP телевізора
-curl -o ~/.ssh/tv_webos http://<IP>:9991/webos_rsa && chmod 600 ~/.ssh/tv_webos   # ключ, один раз
-ssh-add -t 2h ~/.ssh/tv_webos                  # спитає Passphrase; ключ діє 2 години
-tools/tv.sh install                            # зібрати, встановити й запустити
-```
-
-Інші команди: `tools/tv.sh build` (лише зібрати `.ipk` у `dist/`), `tools/tv.sh launch`.
-
-### З Windows
-
-Потрібні [Node.js](https://nodejs.org/) і `npm install -g @webos-tools/cli`. Далі:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File install-to-tv.ps1 -Ip <IP>
-```
-
-Перший запуск додасть телевізор і спитає Passphrase. Наступні запуски працюють без `-Ip`.
+- Стрілки, OK, «Назад». «Назад» у верхньому меню закриває застосунок.
+- У плеєрі: ←/→ перемотують (при утриманні крок зростає), OK ставить на паузу,
+  ↓ відкриває кнопки (серії, озвучка, якість), «Назад» виходить і зберігає позицію.
+- Медіакнопки пульта (пуск/пауза, стоп, перемотка) теж працюють.
 
 ## Як це влаштовано
 
@@ -93,63 +68,38 @@ powershell -ExecutionPolicy Bypass -File install-to-tv.ps1 -Ip <IP>
 на Node.js, який входить у пакет. Він представляється окремим клієнтом, сам передає cookies входу
 й шукає адресу сайту через DNS-over-HTTPS.
 
-- **LG:** сторінка звертається до сервісу через luna-шину webOS.
-- **Samsung:** сервіс піднімає HTTP-сервер лише на `127.0.0.1:8742`, недоступний з інших пристроїв мережі,
-  і сторінка шле запити туди. Сторінка сама запускає сервіс, коли стартує.
+Сервіс піднімає HTTP-сервер лише на `127.0.0.1:8742`, тому з інших пристроїв мережі він недоступний.
+Сторінка шле запити туди й сама запускає сервіс, коли стартує.
 
 | Шлях | Що це |
 |---|---|
-| `app/` | сам застосунок: HTML, CSS, JS, без збірки. Спільний для обох телевізорів |
+| `app/` | сам застосунок: HTML, CSS, JS, без збірки |
 | `app/js/rezka.js` | парсер сайту. Якщо сайт змінить верстку, правити тут |
-| `app/js/net.js` | мережа, cookies, налаштування; вибирає шлях до сервісу для LG чи Samsung |
+| `app/js/net.js` | мережа, cookies, налаштування |
 | `app/js/app.js` | інтерфейс, навігація пультом, плеєр |
-| `service/fetch.js` | спільний код сервісу: запити, cookies, редиректи, DNS-over-HTTPS |
-| `service/service.js` | сервіс для LG (luna-шина) |
-| `service/tizen.js` | сервіс для Samsung (HTTP на 127.0.0.1) |
-| `samsung/config.xml` | маніфест пакета для Samsung |
-| `download/` | готовий `RezkaTV-samsung.wgt` для завантаження |
-| `tools/` | збирання пакетів і встановлення на LG з Mac/Linux: лише `python3` і `ssh` |
-| `*.ps1` | встановлення на LG з Windows через ares-cli |
+| `service/fetch.js` | запити до сайту: cookies, редиректи, DNS-over-HTTPS |
+| `service/tizen.js` | фоновий сервіс: HTTP-сервер на 127.0.0.1 |
+| `samsung/config.xml` | маніфест пакета Tizen |
+| `tools/build_wgt.py` | збирання `.wgt` |
+| `tools/dev_server.py` | локальний сервер для перевірки на комп'ютері |
 
 Код написаний на ES5, без стрілкових функцій, `let`/`const`, CSS grid і `gap` у flex,
-бо телевізори мають старі вбудовані браузери (LG — Chrome 79, Samsung 2017 року — Chrome 47).
+бо телевізори мають старий вбудований браузер (Samsung 2017 року — Chrome 47).
 
 ## Збирання
 
 ```sh
-python3 tools/build_wgt.py              # Samsung: dist/RezkaTV-samsung.wgt (непідписаний)
-python3 tools/build_wgt.py download     # оновити download/RezkaTV-samsung.wgt
-tools/tv.sh build                       # LG: dist/com.homebrew.rezkatv_<версія>_all.ipk
+python3 tools/build_wgt.py      # dist/RezkaTV-samsung.wgt (непідписаний)
 ```
 
-Пакет для Samsung підписує Apps2Samsung під час встановлення.
+Потрібен лише `python3`. Пакет підписує Apps2Samsung під час встановлення.
 
 ## Перевірка на комп'ютері
 
 Локальний сервер роздає `app/` і робить запити до сайту замість сервісу телевізора.
 
 ```sh
-python3 tools/dev_server.py                                  # Mac/Linux → http://localhost:8765/
-powershell -ExecutionPolicy Bypass -File dev-server.ps1      # Windows  → http://localhost:8765/
+python3 tools/dev_server.py     # → http://localhost:8765/
 ```
 
 Клавіші: стрілки, Enter, Esc або Backspace для «Назад».
-
-## Налагодження на LG
-
-Коли застосунок запущено в режимі розробника, його сторінка доступна інспектору на `http://<IP>:9998`.
-
-```sh
-python3 tools/cdp.py rezkatv eval 'localStorage.getItem("rz_domain")'   # виконати JS
-python3 tools/cdp.py rezkatv keys 40,40,13                              # ↓ ↓ OK (461 — «Назад»)
-python3 tools/cdp.py rezkatv shot screen.jpg                            # знімок екрана
-```
-
-Відео на знімках чорне, бо телевізор малює його окремим апаратним шаром.
-
-## Керування
-
-- Стрілки, OK, «Назад». Вказівник Magic Remote на LG теж працює.
-- У плеєрі: ←/→ перемотують (при утриманні крок зростає), OK ставить на паузу,
-  ↓ відкриває кнопки (серії, озвучка, якість), «Назад» виходить і зберігає позицію.
-- Медіакнопки пульта (пуск, пауза, стоп, перемотка) працюють на обох телевізорах.

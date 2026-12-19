@@ -1,6 +1,6 @@
 # Збирає непідписаний пакет .wgt для Samsung (Tizen). Підписує його Apps2Samsung під час встановлення.
 #   python3 tools/build_wgt.py [out_dir]   — у dist/ (за замовчуванням)
-#   python3 tools/build_wgt.py download    — оновити готовий файл для завантаження з GitHub
+# Готовий файл викладається в реліз на GitHub.
 # У пакет ідуть: samsung/config.xml (у корінь), уся тека app/ (крім appinfo.json — він для LG)
 # і сервіс: service/fetch.js + service/tizen.js.
 import os, sys, zipfile
@@ -24,7 +24,7 @@ def files():
 
 
 os.makedirs(out_dir, exist_ok=True)
-# Ім'я без версії, щоб посилання на завантаження в README не змінювалось (версія — у config.xml).
+# Ім'я без версії, щоб посилання releases/latest/download у README не змінювалось (версія — у config.xml).
 out = os.path.join(out_dir, 'RezkaTV-samsung.wgt')
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for arc, path in files():
