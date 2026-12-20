@@ -147,9 +147,14 @@ var Net = (function () {
             if (err) return cb(err);
             if (!res || res.returnValue === false) {
                 var et = (res && res.errorText) || 'невідома';
-                // Чужий сертифікат або обрив з'єднання — типова ознака блокування домену провайдером.
-                if (/altnames|certificate|ECONNREFUSED|ECONNRESET|ENOTFOUND/i.test(et)) {
-                    return cb('Сайт ' + domain() + ' недоступний або заблокований у вашій мережі — вкажіть інше дзеркало');
+                // Сертифікат на чуже ім'я або обрив з'єднання — типова ознака блокування провайдером.
+                if (/altnames|ECONNREFUSED|ECONNRESET|ENOTFOUND/i.test(et)) {
+                    return cb('Сайт ' + domain() + ' недоступний або заблокований у вашій мережі — вкажіть інше дзеркало (' + et + ')');
+                }
+                // Сертифікат не пройшов перевірку: це може бути й заглушка провайдера,
+                // і застарілі кореневі сертифікати на пристрої.
+                if (/certificate|issuer|CERT_|self.signed/i.test(et)) {
+                    return cb('Не вдалося перевірити сертифікат сайту ' + domain() + ' — можливо, його блокує провайдер; спробуйте інше дзеркало (' + et + ')');
                 }
                 return cb('Помилка мережі: ' + et);
             }

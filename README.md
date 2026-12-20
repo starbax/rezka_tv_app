@@ -77,6 +77,10 @@
 Сервіс піднімає HTTP-сервер лише на `127.0.0.1:8742`, тому з інших пристроїв мережі він недоступний.
 Сторінка шле запити туди й сама запускає сервіс, коли стартує.
 
+Вбудований Node.js старих телевізорів має застарілий набір кореневих сертифікатів: у Samsung 2019 року
+(Node 4.4.3) немає кореня Let's Encrypt, і сайти на його сертифікатах без додаткових кроків не відкриваються.
+Тому сервіс перевіряє сертифікати за власним актуальним набором із `service/cacert.js`.
+
 | Шлях | Що це |
 |---|---|
 | `app/` | сам застосунок: HTML, CSS, JS, без збірки |
@@ -85,6 +89,7 @@
 | `app/js/app.js` | інтерфейс, навігація пультом, плеєр |
 | `service/fetch.js` | запити до сайту: cookies, редиректи, DNS-over-HTTPS |
 | `service/tizen.js` | фоновий сервіс: HTTP-сервер на 127.0.0.1 |
+| `service/cacert.js` | кореневі сертифікати для сервісу, генерує `tools/gen_cacert.py` |
 | `samsung/config.xml` | маніфест пакета Tizen |
 | `tools/build_wgt.py` | збирання `.wgt` |
 | `tools/dev_server.py` | локальний сервер для перевірки на комп'ютері |
@@ -99,6 +104,32 @@ python3 tools/build_wgt.py      # dist/RezkaTV-samsung.wgt (непідписан
 ```
 
 Потрібен лише `python3`. Пакет підписує Apps2Samsung під час встановлення.
+
+Набір кореневих сертифікатів варто часом оновлювати. Найкраще брати набір Mozilla з
+[curl.se/ca/cacert.pem](https://curl.se/ca/cacert.pem), без аргументу береться системний `/etc/ssl/cert.pem`:
+
+```sh
+python3 tools/gen_cacert.py cacert.pem   # → service/cacert.js
+```
+
+## Діагностика на телевізорі
+
+Якщо застосунок пише, що сайт недоступний, у дужках наприкінці повідомлення стоїть справжня причина.
+Докладніше можна подивитися через `sdb` з [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html).
+Телевізор має бути в режимі розробника (див. «Встановлення через Apps2Samsung»):
+
+```sh
+sdb connect <IP_ТВ>
+sdb -s <IP_ТВ>:26101 shell 0 debug RezkaTVapp.RezkaTV   # → "... debug 1 port: NNNNN"
+CDP_PORT=NNNNN python3 tools/cdp.py index.html eval \
+  '(function(){var x=new XMLHttpRequest();x.open("GET","http://127.0.0.1:8742/diag?u=https%3A%2F%2Frezka.ag%2F",false);x.send();return JSON.parse(x.responseText)})()'
+```
+
+`/diag` показує версії Node.js і OpenSSL сервісу, скільки кореневих сертифікатів завантажено
+й чим закінчився запит до сайту. `tools/cdp.py` бере адресу телевізора з `tools/tv.local`.
+
+На Mac з Apple Silicon `sdb` працює через Rosetta. Apps2Samsung під час встановлення зупиняє
+чужий сервер `sdb`, тож після встановлення застосунку `sdb connect` треба виконати знову.
 
 ## Перевірка на комп'ютері
 

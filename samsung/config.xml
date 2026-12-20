@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Маніфест для Samsung (Tizen). tools/build_wgt.py кладе його в корінь .wgt разом з app/ і сервісом. -->
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
-        id="https://github.com/starbax/rezka_tv_app" version="1.0.0" viewmodes="maximized">
+        id="https://github.com/starbax/rezka_tv_app" version="1.1.0" viewmodes="maximized">
     <tizen:application id="RezkaTVapp.RezkaTV" package="RezkaTVapp" required_version="3.0"/>
     <!-- Фоновий сервіс на Node.js: робить запити до сайту замість сторінки (див. service/tizen.js). -->
     <tizen:service id="RezkaTVapp.RezkaService" auto-restart="true" on-boot="false">

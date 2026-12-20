@@ -19,7 +19,8 @@ def tv_ip():
     return ip
 
 
-TV = tv_ip() + ':9998'
+# Порт налагодження: 9998 на LG; на Samsung його називає `sdb shell 0 debug <app>` (CDP_PORT=...).
+TV = tv_ip() + ':' + os.environ.get('CDP_PORT', '9998')
 
 
 class WS:

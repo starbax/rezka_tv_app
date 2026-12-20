@@ -2,7 +2,7 @@
 #   python3 tools/build_wgt.py [out_dir]   — у dist/ (за замовчуванням)
 # Готовий файл викладається в реліз на GitHub.
 # У пакет ідуть: samsung/config.xml (у корінь), уся тека app/ (крім appinfo.json — він для LG)
-# і сервіс: service/fetch.js + service/tizen.js.
+# і сервіс: service/fetch.js + service/tizen.js + service/cacert.js (кореневі сертифікати).
 import os, sys, zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -19,7 +19,7 @@ def files():
                 continue
             path = os.path.join(root, n)
             yield os.path.relpath(path, app).replace(os.sep, '/'), path
-    for n in ('fetch.js', 'tizen.js'):
+    for n in ('fetch.js', 'tizen.js', 'cacert.js'):
         yield 'service/' + n, os.path.join(ROOT, 'service', n)
 
 

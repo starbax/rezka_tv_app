@@ -12,8 +12,26 @@ var urlm = require('url');
 var zlib = require('zlib');
 var dns = require('dns');
 
+/* ================= Кореневі сертифікати =================
+ * Вбудований Node.js старих телевізорів (Samsung 2019: Node 4.4.3, OpenSSL 1.0.2) має
+ * застарілий набір кореневих сертифікатів без ISRG Root X1, тож сайти на сертифікатах
+ * Let's Encrypt не проходять перевірку («unable to get local issuer certificate»).
+ * Тому всі HTTPS-запити сервісу йдуть через агент з актуальним набором із cacert.js
+ * (його генерує tools/gen_cacert.py). Перевірка сертифіката лишається ввімкненою.
+ * Набір передається саме через `ca`: `secureContext` Node 4 мовчки ігнорує. `ca` повністю
+ * замінює вбудований набір, тому cacert.js містить усі корені, а не лише нові.
+ * На Node 4 `ca` розбирається заново для кожного TLS-з'єднання, тож агент тримає
+ * з'єднання відкритими (keepAlive), щоб не робити цього на кожен запит. */
+var CA = [], caError = null;
+try { CA = require('./cacert.js') || []; } catch (e) { CA = []; caError = String(e && e.message || e); }
+var tlsAgent = new https.Agent(CA.length ? { ca: CA, keepAlive: true, maxSockets: 6 } : { keepAlive: true, maxSockets: 6 });
+var plainAgent = new http.Agent({ keepAlive: true, maxSockets: 6 });
+
 function toBuffer(str) {
-    return Buffer.from ? Buffer.from(str, 'utf8') : new Buffer(str, 'utf8');
+    // У Node < 4.5 (Samsung 2019: Node 4.4.3) Buffer.from — це успадкований Uint8Array.from
+    // з іншим підписом: Buffer.from(str, 'utf8') кидає TypeError і валить сервіс на кожному POST.
+    if (typeof Buffer.from === 'function' && Buffer.from !== Uint8Array.from) return Buffer.from(str, 'utf8');
+    return new Buffer(str, 'utf8');
 }
 
 /* ================= DNS через HTTPS =================
@@ -44,7 +62,7 @@ function dohAsk(s, host, reqs, cb) {
         cb(err, ip, ttl, replied);
     }
     var req = https.request({
-        hostname: s.host, port: 443, method: 'GET',
+        hostname: s.host, port: 443, method: 'GET', agent: tlsAgent,
         path: s.path + encodeURIComponent(host),
         headers: { 'Accept': 'application/dns-json' }
     }, function (res) {
@@ -154,6 +172,12 @@ function mergeCookies(cookieHeader, setCookie) {
     return out.join('; ');
 }
 
+// Обрив з'єднання, коли запит ще нічого не отримав (зокрема сервер закрив з'єднання,
+// яке агент тримав відкритим), — такий запит можна один раз повторити.
+function isReset(e) {
+    return /ECONNRESET|socket hang up|EPIPE/i.test(String(e && (e.code || '') + ' ' + (e.message || e)));
+}
+
 function fetchOnce(opts, cb) {
     var u = urlm.parse(opts.url);
     var isHttp = u.protocol === 'http:';
@@ -167,17 +191,26 @@ function fetchOnce(opts, cb) {
     function done(err, res) {
         if (finished) return;
         finished = true;
+        if (err && !opts.retried && !gotResponse && isReset(err)) {
+            var again = {}, j;
+            for (j in opts) if (opts.hasOwnProperty(j)) again[j] = opts[j];
+            again.retried = true;
+            return fetchOnce(again, cb);
+        }
         cb(err, res);
     }
 
+    var gotResponse = false;
     var req = lib.request({
         hostname: u.hostname,
         port: u.port || (isHttp ? 80 : 443),
         path: u.path,
         method: opts.method || 'GET',
         headers: headers,
+        agent: isHttp ? plainAgent : tlsAgent,
         lookup: dohLookup
     }, function (res) {
+        gotResponse = true;
         var chunks = [];
         res.on('data', function (c) { chunks.push(c); });
         res.on('error', function (e) { done(e); });
@@ -239,4 +272,17 @@ function handle(p, cb) {
         });
 }
 
-module.exports = { handle: handle };
+// Діагностика для підтримки (GET http://127.0.0.1:8742/diag?u=<адреса> на Samsung):
+// версії Node/OpenSSL, скільки коренів завантажено і чим закінчився запит до сайту.
+function diag(url, cb) {
+    var out = { node: process.version, openssl: process.versions.openssl, caCount: CA.length, caError: caError };
+    var started = Date.now();
+    handle({ url: url || 'https://rezka.ag/' }, function (res) {
+        out.url = url || 'https://rezka.ag/';
+        out.ms = Date.now() - started;
+        out.result = res.returnValue ? 'OK ' + res.status : 'ERR ' + res.errorText;
+        cb(out);
+    });
+}
+
+module.exports = { handle: handle, diag: diag };
