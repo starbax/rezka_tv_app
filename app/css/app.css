@@ -268,6 +268,8 @@ input.field.search::-webkit-input-placeholder { font-weight: 400; }
     border: 1px solid rgba(255,255,255,0.3); cursor: pointer; }
 #p-center:after { content: ""; position: absolute; left: 50%; top: 50%; margin: -1.3rem 0 0 -0.7rem; border-style: solid; border-width: 1.3rem 0 1.3rem 2.1rem;
     border-color: transparent transparent transparent #f5f5f7; }
+#p-center.pause:after { width: 1.9rem; height: 2.3rem; margin: -1.15rem 0 0 -0.95rem; border-width: 0 0.65rem; border-color: #f5f5f7;
+    -webkit-box-sizing: border-box; box-sizing: border-box; }
 #p-spinner { position: absolute; left: 50%; top: 50%; margin: -2rem 0 0 -2rem; }
 .spin { width: 4rem; height: 4rem; border: 0.3rem solid rgba(255,255,255,0.2); border-top-color: #f5f5f7; border-radius: 50%;
     -webkit-animation: spin 0.9s linear infinite; animation: spin 0.9s linear infinite; }
