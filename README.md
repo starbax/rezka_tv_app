@@ -30,8 +30,8 @@ Xiaomi Mi Box, NVIDIA Shield) і телевізори Sony, TCL, Philips, Hisens
 Потрібен пристрій з Android TV або Google TV на Android 5.0 або новішому, або планшет на Android 5.0+.
 На планшеті просто відкрийте завантажений `.apk` і дозвольте встановлення з цього джерела.
 
-Файл: [**RezkaTV-android.apk**](https://github.com/starbax/rezka_tv_app/releases/download/android-v1.2.0/RezkaTV-android.apk)
-з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/android-v1.2.0).
+Файл: [**RezkaTV-android.apk**](https://github.com/starbax/rezka_tv_app/releases/download/android-v1.3.0/RezkaTV-android.apk)
+з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/android-v1.3.0).
 
 ### Через застосунок Downloader (без комп'ютера)
 
@@ -67,7 +67,7 @@ adb install RezkaTV-android.apk
 На планшеті:
 
 - Тап відкриває фільм або кнопку. Полиці на головній гортаються пальцем убік, сторінки — вгору-вниз.
-- У плеєрі перший тап показує панель, наступний ставить на паузу. Тап по смузі перемотує в це місце.
+- У плеєрі дотик до відео показує панель, а коли панель видно — ховає її. Пауза — великою кнопкою ❚❚ по центру або кнопкою ▶/❚❚ на панелі. Тап по смузі перемотує в це місце. З пультом усе як на телевізорі: OK ставить на паузу.
 - Кнопка ‹ угорі ліворуч на сторінці фільму й у плеєрі повертає назад; системна кнопка чи жест «Назад» теж працюють.
 - Списки (озвучка, якість, серії) закриваються дотиком поза ними.
 - Застосунок відкривається лише в горизонтальній орієнтації.

@@ -1494,10 +1494,17 @@
     function pmsg(t) { $('p-msg').textContent = t || ''; $('p-msg').classList.toggle('hidden', !t); syncCenter(); }
     // Значок play по центру видно лише коли відео справді стоїть на паузі:
     // не під час завантаження, не після кінця серії і не поверх повідомлення про помилку.
+    // Велика кнопка по центру: ▶ на паузі. На сенсорному екрані під час перегляду там же
+    // ❚❚, поки видно панель, — пауза одним дотиком. Лише якщо панель відкрили дотиком чи
+    // кліком: деякі приставки з пультом вважають себе планшетами, і з пультом усе має
+    // лишатися як на телевізорі (пауза кнопкою OK).
+    var byPointer = false;
     function syncCenter() {
-        var show = Player.active && video.paused && !video.ended && video.readyState >= 2 &&
+        var ready = Player.active && !video.ended && video.readyState >= 2 &&
             $('p-spinner').classList.contains('hidden') && $('p-msg').classList.contains('hidden');
-        $('p-center').classList.toggle('hidden', !show);
+        var pauseBtn = TOUCH && byPointer && !video.paused && !ui.classList.contains('off');
+        $('p-center').classList.toggle('hidden', !(ready && (video.paused || pauseBtn)));
+        $('p-center').classList.toggle('pause', pauseBtn);
     }
     function setPlayIcon() {
         var b = $('p-play');
@@ -1871,9 +1878,20 @@
     });
     $('p-bar').addEventListener('mouseleave', function () { if (Player.target === null) Preview.hide(); });
     // Клік будь-де по кадру — пауза або продовження. Кнопки й смуга прогресу мають власні дії.
-    // На сенсорному екрані перший дотик лише показує сховану панель, як у звичних плеєрах.
+    // На сенсорному екрані дотик до кадру паузу не ставить: він показує сховану панель або ховає
+    // видиму. Пауза — кнопкою ▶/❚❚ на панелі або великою ▶ по центру, коли відео на паузі.
     var uiOffAtTouch = false;
-    $('player').addEventListener('touchstart', function () { uiOffAtTouch = ui.classList.contains('off'); }, true);
+    // Панель з'являється й ховається в кількох місцях — кнопку по центру оновлюємо за нею.
+    if (TOUCH && window.MutationObserver) new MutationObserver(syncCenter).observe(ui, { attributes: true, attributeFilter: ['class'] });
+    // Панель лежить поверх великої кнопки, тож дотик до неї визначаємо за координатами.
+    function onCenter(ev) {
+        var c = $('p-center');
+        if (c.classList.contains('hidden')) return false;
+        var r = c.getBoundingClientRect();
+        return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+    }
+    $('player').addEventListener('touchstart', function () { uiOffAtTouch = ui.classList.contains('off'); byPointer = true; }, true);
+    $('player').addEventListener('mousedown', function () { if (TOUCH) byPointer = true; }, true);
     $('player').addEventListener('click', function (ev) {
         var n = ev.target;
         if (!Player.active) return;
@@ -1881,7 +1899,13 @@
             if (n.classList && n.classList.contains('focusable')) return;
             n = n.parentNode;
         }
-        if (uiOffAtTouch) { uiOffAtTouch = false; Player.showUI(); return; }
+        if (TOUCH) {
+            if (onCenter(ev)) Player.toggle();
+            else if (uiOffAtTouch) Player.showUI();
+            else Player.hideUI();
+            uiOffAtTouch = false;
+            return;
+        }
         Player.toggle();
     });
     $('player').addEventListener('mousemove', function () { if (Player.active && !TOUCH) Player.showUI(); });
@@ -1939,6 +1963,7 @@
 
     document.addEventListener('keydown', function (ev) {
         var k = ev.keyCode, ae = document.activeElement;
+        if (byPointer) { byPointer = false; syncCenter(); }
         if (ae && ae.tagName === 'INPUT') {
             if (k === 13) { ev.preventDefault(); ae.blur(); if (ae.onSubmit) ae.onSubmit(); }
             else if (k === 38 || k === 40) { ev.preventDefault(); ae.blur(); Focus.move(k === 38 ? 'up' : 'down'); }
