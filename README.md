@@ -63,8 +63,8 @@ CSS grid і `gap` у flex.
 Найпростіший спосіб, без командного рядка. Комп'ютер і телевізор мають бути в одній мережі.
 
 1. Підготуйте телевізор, як описано вище: Developer Mode і Key Server увімкнені.
-2. Завантажте [**RezkaTV-lg.ipk**](https://github.com/starbax/rezka_tv_app/releases/download/lg-v1.0.0/RezkaTV-lg.ipk)
-   з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/lg-v1.0.0).
+2. Завантажте [**RezkaTV-lg.ipk**](https://github.com/starbax/rezka_tv_app/releases/download/lg-v1.0.1/RezkaTV-lg.ipk)
+   з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/lg-v1.0.1).
 3. Встановіть [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop/releases). Є версії для Windows, macOS і Linux.
 4. Запустіть його й додайте телевізор: вкажіть IP і Passphrase з екрана Developer Mode.
    Ключ доступу Dev Manager забере з телевізора сам через Key Server.

@@ -15,7 +15,10 @@ var dns = require('dns');
 var service = new Service('com.homebrew.rezkatv.service');
 
 function toBuffer(str) {
-    return Buffer.from ? Buffer.from(str, 'utf8') : new Buffer(str, 'utf8');
+    // У Node < 4.5 Buffer.from — це успадкований Uint8Array.from з іншим підписом:
+    // Buffer.from(str, 'utf8') кидає TypeError і валить сервіс на кожному POST (вхід в акаунт).
+    if (typeof Buffer.from === 'function' && Buffer.from !== Uint8Array.from) return Buffer.from(str, 'utf8');
+    return new Buffer(str, 'utf8');
 }
 
 /* ================= DNS через HTTPS =================
@@ -234,13 +237,21 @@ service.register('request', function (message) {
         message.respond({ returnValue: false, errorText: 'bad url' });
         return;
     }
-    fetchFollow({ url: p.url, method: p.method || 'GET', headers: p.headers || {}, body: p.body || null }, 0, [],
-        function (err, res) {
-            if (err) {
-                message.respond({ returnValue: false, errorText: String(err && err.message || err) });
-                return;
-            }
-            res.returnValue = true;
-            message.respond(res);
-        });
+    // Помилка в обробці одного запиту не повинна валити весь сервіс.
+    var answered = false;
+    function reply(out) { if (!answered) { answered = true; message.respond(out); } }
+    try {
+        fetchFollow({ url: p.url, method: p.method || 'GET', headers: p.headers || {}, body: p.body || null }, 0, [],
+            function (err, res) {
+                if (err) return reply({ returnValue: false, errorText: String(err && err.message || err) });
+                res.returnValue = true;
+                reply(res);
+            });
+    } catch (e) {
+        reply({ returnValue: false, errorText: 'service: ' + String(e && e.message || e) });
+    }
 });
+
+// Виняток в асинхронному колбеку інакше завершує процес сервісу. Краще втратити
+// один запит (сторінка дочекається тайм-ауту), ніж усі наступні.
+process.on('uncaughtException', function (e) { console.error('[rezka-service]', e && e.stack || e); });
