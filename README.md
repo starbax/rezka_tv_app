@@ -23,15 +23,15 @@ Xiaomi Mi Box, NVIDIA Shield) і телевізори Sony, TCL, Philips, Hisens
 - Плеєр з перемоткою, мініатюрами кадрів під час перемотки та вибором якості.
 - Продовження з місця, де зупинились.
 - Вхід в акаунт: після нього стають доступні преміум-озвучки й висока якість.
-- Зміна дзеркала сайту без втрати входу. Запити йдуть через DNS-over-HTTPS, тож DNS-блокування провайдера не заважає.
+- Зміна дзеркала сайту без втрати входу; зайву адресу можна прибрати зі списку кнопкою ✕. Запити йдуть через DNS-over-HTTPS, тож DNS-блокування провайдера не заважає.
 
 ## Встановлення
 
 Потрібен пристрій з Android TV або Google TV на Android 5.0 або новішому, або планшет на Android 5.0+.
 На планшеті просто відкрийте завантажений `.apk` і дозвольте встановлення з цього джерела.
 
-Файл: [**RezkaTV-android.apk**](https://github.com/starbax/rezka_tv_app/releases/download/android-v1.3.0/RezkaTV-android.apk)
-з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/android-v1.3.0).
+Файл: [**RezkaTV-android.apk**](https://github.com/starbax/rezka_tv_app/releases/download/android-v1.4.0/RezkaTV-android.apk)
+з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/android-v1.4.0).
 
 ### Через застосунок Downloader (без комп'ютера)
 

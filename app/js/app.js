@@ -337,6 +337,8 @@
         $('modal-title').textContent = title;
         $('modal-sub').textContent = sub || '';
         $('modal-sub').classList.toggle('hidden', !sub);
+        // Пункти, які можна прибрати зі списку, мають праворуч кнопку ✕ (на пульті — стрілка вправо).
+        var withDel = options.some(function (o) { return o.del; });
         options.forEach(function (o) {
             var n = el('div', 'option focusable' + (o.active ? ' active' : '') + (o.danger ? ' danger' : '') + (o.add ? ' add' : ''));
             if (o.add) n.appendChild(el('span', 'o-plus', '+'));
@@ -347,7 +349,26 @@
             else if (o.active) n.appendChild(el('span', 'o-note', '✓'));
             n.onActivate = function () { closeLayer(); onSelect(o); };
             if ((o.active || o.focus) && !first) first = n;
-            box.appendChild(n);
+            if (!withDel || o.add) { box.appendChild(n); return; }
+            var row = el('div', 'mrow');
+            row.appendChild(n);
+            if (o.del) {
+                var d = el('div', 'o-del focusable');
+                d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>';
+                d.onActivate = function () {
+                    // Фокус — на ✕ сусіднього рядка (спершу нижче), а як таких немає — на рядок вище.
+                    function near(r, dir) { for (; r; r = r[dir]) { var x = r.querySelector && r.querySelector('.o-del'); if (x) return x; } return null; }
+                    var f = near(row.nextSibling, 'nextSibling') || near(row.previousSibling, 'previousSibling'),
+                        prev = row.previousSibling;
+                    o.del(o);
+                    box.removeChild(row);
+                    // Прибрали останню ✕ — рядки знову на всю ширину.
+                    if (!box.querySelector('.o-del')) Array.prototype.forEach.call(box.querySelectorAll('.o-gap'), function (g) { g.parentNode.removeChild(g); });
+                    Focus.set(f || (prev && (prev.querySelector('.focusable') || prev)) || Focus.first());
+                };
+                row.appendChild(d);
+            } else row.appendChild(el('div', 'o-gap'));
+            box.appendChild(row);
         });
         box.scrollTop = 0;
         openLayer($('modal'));
@@ -420,7 +441,8 @@
         if (list.indexOf(cur) < 0) list.unshift(cur);
         if (list.indexOf(Mirror.OFFICIAL) < 0) list.push(Mirror.OFFICIAL);
         list.forEach(function (m) {
-            opts.push({ label: m, m: m, active: m === cur, note: m === cur ? 'поточне' : m === Mirror.OFFICIAL ? 'офіційне' : '' });
+            opts.push({ label: m, m: m, active: m === cur, note: m === cur ? 'поточне' : m === Mirror.OFFICIAL ? 'офіційне' : '',
+                del: m !== cur && m !== Mirror.OFFICIAL ? Mirror.remove : null });
         });
         opts.push({ label: 'Ввести адресу вручну', add: true });
         openMenu('Дзеркало', opts, function (o) {
@@ -428,7 +450,11 @@
             if (o.add) { Mirror.input(after); return; }
             Mirror.set(o.m);
             Mirror.done(old, after);
-        }, 'Вхід зберігається: після зміни застосунок сам перевірить сесію на новій адресі.');
+        }, 'Вхід зберігається: після зміни застосунок сам перевірить сесію на новій адресі. Зайву адресу можна прибрати кнопкою ✕.');
+    };
+    Mirror.remove = function (o) {
+        Store.set('mirrors', Store.get('mirrors', [Mirror.OFFICIAL]).filter(function (m) { return m !== o.m; }));
+        toast('Дзеркало ' + o.m + ' прибрано зі списку');
     };
     Mirror.input = function (after) {
         openDialog('Адреса сайту (дзеркало)',
