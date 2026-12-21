@@ -19,7 +19,7 @@
 - Плеєр з перемоткою, мініатюрами кадрів під час перемотки, вибором якості та AirPlay.
 - Продовження з місця, де зупинились.
 - Вхід в акаунт: після нього стають доступні преміум-озвучки й висока якість.
-- Зміна дзеркала сайту без втрати входу. Запити йдуть через DNS-over-HTTPS, тож DNS-блокування провайдера не заважає.
+- Зміна дзеркала сайту без втрати входу; зайву адресу можна прибрати зі списку кнопкою ✕. Запити йдуть через DNS-over-HTTPS, тож DNS-блокування провайдера не заважає.
 
 ## Встановлення
 
@@ -29,8 +29,8 @@
 
 ### Через AltStore або SideStore (оновлення підпису автоматично)
 
-Файл: [**RezkaTV-ios.ipa**](https://github.com/starbax/rezka_tv_app/releases/download/ios-v1.1.0/RezkaTV-ios.ipa)
-з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/ios-v1.1.0).
+Файл: [**RezkaTV-ios.ipa**](https://github.com/starbax/rezka_tv_app/releases/download/ios-v1.2.0/RezkaTV-ios.ipa)
+з [релізу](https://github.com/starbax/rezka_tv_app/releases/tag/ios-v1.2.0).
 
 1. Встановіть на iPad [AltStore](https://altstore.io) (потрібен комп'ютер з AltServer) або
    [SideStore](https://sidestore.io) за інструкцією на їхньому сайті.
